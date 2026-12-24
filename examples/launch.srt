@@ -1,0 +1,12 @@
+1
+00:00:02,000 --> 00:00:05,500
+Our product launch is scheduled for Friday.
+
+2
+00:00:12,250 --> 00:00:17,800
+A payment gateway failure
+will pause the rollout.
+
+3
+00:00:21,000 --> 00:00:24,000
+Priya will notify support before launch.
