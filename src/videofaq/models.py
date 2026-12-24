@@ -16,8 +16,10 @@ class VideoDocument(_Record):
     language: str | None = Field(default=None, min_length=1)
 
 
-class VideoCitation(_Record):
-    segment_id: int = Field(ge=1)
+class _Interval(BaseModel):
+    model_config = ConfigDict(
+        frozen=True, str_strip_whitespace=True, allow_inf_nan=False
+    )
     start_time: float = Field(ge=0)
     end_time: float
 
@@ -26,6 +28,14 @@ class VideoCitation(_Record):
         if self.end_time <= self.start_time:
             raise ValueError("end_time must be greater than start_time")
         return self
+
+
+class WordTimestamp(_Interval):
+    word: str = Field(min_length=1)
+
+
+class VideoCitation(_Interval, _Record):
+    segment_id: int = Field(ge=1)
 
 
 class TranscriptSegment(VideoCitation):
