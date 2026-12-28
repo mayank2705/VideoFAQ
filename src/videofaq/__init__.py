@@ -1,7 +1,26 @@
 from .api import VideoFAQ
-from .models import SearchResult, TranscriptSegment, VideoCitation, VideoDocument
+from .media import (
+    FasterWhisper,
+    OpenAIWhisper,
+    SpeechSegment,
+    Transcriber,
+    Transcription,
+)
+from .models import (
+    SearchResult,
+    TranscriptSegment,
+    VideoCitation,
+    VideoDocument,
+    WordTimestamp,
+)
 
 __all__ = [
+    "FasterWhisper",
+    "OpenAIWhisper",
+    "SpeechSegment",
+    "Transcriber",
+    "Transcription",
+    "WordTimestamp",
     "VideoFAQ",
     "SearchResult",
     "TranscriptSegment",

@@ -4,7 +4,7 @@ import sqlite3
 from collections.abc import Iterator
 from pathlib import Path
 
-from .models import TranscriptSegment, VideoDocument
+from .models import TranscriptSegment, VideoDocument, WordTimestamp
 
 
 class TranscriptStore:
@@ -23,9 +23,21 @@ class TranscriptStore:
                 end_time REAL NOT NULL, text TEXT NOT NULL,
                 PRIMARY KEY (video_id, segment_id)
             );
+            CREATE TABLE IF NOT EXISTS words (
+                video_id TEXT NOT NULL, segment_id INTEGER NOT NULL,
+                position INTEGER NOT NULL, word TEXT NOT NULL,
+                start_time REAL NOT NULL, end_time REAL NOT NULL,
+                PRIMARY KEY (video_id, segment_id, position),
+                FOREIGN KEY (video_id, segment_id) REFERENCES segments(video_id, segment_id)
+            );
         """)
 
-    def add(self, document: VideoDocument, segments: list[TranscriptSegment]) -> None:
+    def add(
+        self,
+        document: VideoDocument,
+        segments: list[TranscriptSegment],
+        words: dict[int, tuple[WordTimestamp, ...]] | None = None,
+    ) -> None:
         with self.db:
             cursor = self.db.execute(
                 """INSERT INTO videos (video_id,title,source,language)
@@ -40,6 +52,31 @@ class TranscriptStore:
                    VALUES (:video_id,:segment_id,:start_time,:end_time,:text)""",
                 (segment.model_dump() for segment in segments),
             )
+            if words:
+                self.db.executemany(
+                    """INSERT INTO words (video_id,segment_id,position,word,start_time,end_time)
+                       VALUES (?,?,?,?,?,?)""",
+                    (
+                        (
+                            document.video_id,
+                            segment_id,
+                            index,
+                            w.word,
+                            w.start_time,
+                            w.end_time,
+                        )
+                        for segment_id, timings in words.items()
+                        for index, w in enumerate(timings)
+                    ),
+                )
+
+    def get_words(self, video_id: str, segment_id: int) -> list[WordTimestamp]:
+        rows = self.db.execute(
+            """SELECT word,start_time,end_time FROM words
+               WHERE video_id=? AND segment_id=? ORDER BY position""",
+            (video_id, segment_id),
+        )
+        return [WordTimestamp(**row) for row in rows]
 
     def get_video(self, video_id: str) -> VideoDocument | None:
         row = self.db.execute(
