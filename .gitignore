@@ -3,6 +3,7 @@ __pycache__/
 .venv*/
 venv/
 .env*
+!.env.example
 *.pem
 *.key
 secrets*/
@@ -36,6 +37,7 @@ models/
 build/
 dist/
 *.egg-info/
-.vscode/
+.vscode/*
+!.vscode/launch.json
 .idea/
 DEVELOPMENT_STATE.md

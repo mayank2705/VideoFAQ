@@ -1,0 +1,823 @@
+{
+ "videos": {
+  "incident-review": {
+   "title": "Checkout incident review",
+   "sentences": [
+    {
+     "text": "Good morning everyone, thanks for joining the incident review.",
+     "pause": 0.4
+    },
+    {
+     "text": "Let us start with a short timeline of what happened on Monday.",
+     "pause": 0.4
+    },
+    {
+     "text": "At nine fifteen our monitoring showed that customers could not complete their purchases.",
+     "pause": 0.4
+    },
+    {
+     "text": "The checkout service was returning errors for about forty minutes.",
+     "pause": 0.4
+    },
+    {
+     "text": "Around two thousand orders failed during that window.",
+     "pause": 0.4
+    },
+    {
+     "text": "The root cause was an expired security certificate on the payment gateway.",
+     "pause": 0.4
+    },
+    {
+     "text": "Nobody had renewed it because the reminder emails went to a former employee.",
+     "pause": 0.4
+    },
+    {
+     "text": "Priya replaced the certificate at nine fifty and traffic recovered within five minutes.",
+     "pause": 0.4
+    },
+    {
+     "text": "To stop this from happening again we will renew certificates automatically.",
+     "pause": 0.4
+    },
+    {
+     "text": "Daniel will finish that automation by the end of March.",
+     "pause": 0.4
+    },
+    {
+     "text": "Next, let us talk about communication with our clients.",
+     "pause": 2.5
+    },
+    {
+     "text": "The status page was updated twenty five minutes late.",
+     "pause": 0.4
+    },
+    {
+     "text": "Several large accounts heard about the problem from social media first.",
+     "pause": 0.4
+    },
+    {
+     "text": "From now on the on call engineer must post an update within ten minutes.",
+     "pause": 0.4
+    },
+    {
+     "text": "The support team will prepare message templates in advance.",
+     "pause": 0.4
+    },
+    {
+     "text": "The last topic is compensation.",
+     "pause": 2.5
+    },
+    {
+     "text": "Anyone who was charged twice will get their money back within three working days.",
+     "pause": 0.4
+    },
+    {
+     "text": "We are also offering a ten percent discount on the next order.",
+     "pause": 0.4
+    },
+    {
+     "text": "Finance estimates the total cost at eighteen thousand dollars.",
+     "pause": 0.4
+    },
+    {
+     "text": "Please send any remaining questions to the incident channel.",
+     "pause": 0.4
+    }
+   ]
+  },
+  "warehouse-safety": {
+   "title": "Warehouse safety training",
+   "sentences": [
+    {
+     "text": "Welcome to the warehouse safety course for new employees.",
+     "pause": 0.4
+    },
+    {
+     "text": "Before you enter the floor, put on steel toe boots and a high visibility vest.",
+     "pause": 0.4
+    },
+    {
+     "text": "Hearing protection is required near the packing machines.",
+     "pause": 0.4
+    },
+    {
+     "text": "Gloves are available in the cabinet beside the main entrance.",
+     "pause": 0.4
+    },
+    {
+     "text": "Now we will look at lifting heavy boxes.",
+     "pause": 2.5
+    },
+    {
+     "text": "Keep your back straight and bend your knees.",
+     "pause": 0.4
+    },
+    {
+     "text": "Hold the load close to your body and never twist while carrying it.",
+     "pause": 0.4
+    },
+    {
+     "text": "Ask a colleague for help with anything above twenty kilograms.",
+     "pause": 0.4
+    },
+    {
+     "text": "The next section covers forklifts.",
+     "pause": 2.5
+    },
+    {
+     "text": "Only certified operators may drive a forklift.",
+     "pause": 0.4
+    },
+    {
+     "text": "Walkers must stay inside the yellow lines at all times.",
+     "pause": 0.4
+    },
+    {
+     "text": "Drivers have to sound the horn at every corner.",
+     "pause": 0.4
+    },
+    {
+     "text": "The speed limit inside the building is eight kilometers per hour.",
+     "pause": 0.4
+    },
+    {
+     "text": "Finally, here is what to do in an emergency.",
+     "pause": 2.5
+    },
+    {
+     "text": "If you discover a fire, press the nearest red alarm button first.",
+     "pause": 0.4
+    },
+    {
+     "text": "Leave through the closest green exit and do not use the elevators.",
+     "pause": 0.4
+    },
+    {
+     "text": "Gather at the parking lot behind building four.",
+     "pause": 0.4
+    },
+    {
+     "text": "Your supervisor will count everybody once you are outside.",
+     "pause": 0.4
+    },
+    {
+     "text": "Report every injury on the same day, even a small cut.",
+     "pause": 0.4
+    },
+    {
+     "text": "The first aid kit hangs next to the break room.",
+     "pause": 0.4
+    }
+   ]
+  },
+  "product-demo": {
+   "title": "Analytics dashboard demo",
+   "sentences": [
+    {
+     "text": "Hi, in this demo I will show you the new analytics dashboard.",
+     "pause": 0.4
+    },
+    {
+     "text": "After signing in you land on the overview page.",
+     "pause": 0.4
+    },
+    {
+     "text": "The large chart in the middle shows revenue for the last thirty days.",
+     "pause": 0.4
+    },
+    {
+     "text": "You can change the period with the date picker in the top right corner.",
+     "pause": 0.4
+    },
+    {
+     "text": "Let me show you how to share a report with your team.",
+     "pause": 2.5
+    },
+    {
+     "text": "Click the export button and choose either a spreadsheet or a document.",
+     "pause": 0.4
+    },
+    {
+     "text": "You can also schedule a weekly email that goes out every Monday morning.",
+     "pause": 0.4
+    },
+    {
+     "text": "Recipients do not need an account to open the attachment.",
+     "pause": 0.4
+    },
+    {
+     "text": "Another popular request was alerts.",
+     "pause": 2.5
+    },
+    {
+     "text": "Open the settings menu and select notifications.",
+     "pause": 0.4
+    },
+    {
+     "text": "Here you define a threshold, for example when daily sales fall below one thousand.",
+     "pause": 0.4
+    },
+    {
+     "text": "The system then sends a message to your phone.",
+     "pause": 0.4
+    },
+    {
+     "text": "Some of you asked who can see the data.",
+     "pause": 2.5
+    },
+    {
+     "text": "Administrators can assign three roles, which are viewer, editor and owner.",
+     "pause": 0.4
+    },
+    {
+     "text": "Viewers can read everything but they cannot change filters.",
+     "pause": 0.4
+    },
+    {
+     "text": "All information is encrypted and stored in Frankfurt.",
+     "pause": 0.4
+    },
+    {
+     "text": "Let me finish with pricing.",
+     "pause": 2.5
+    },
+    {
+     "text": "The starter plan is free for up to three people.",
+     "pause": 0.4
+    },
+    {
+     "text": "The business plan costs twelve dollars per user each month.",
+     "pause": 0.4
+    },
+    {
+     "text": "You can cancel at any time without a penalty.",
+     "pause": 0.4
+    }
+   ]
+  },
+  "biology-lecture": {
+   "title": "Photosynthesis lecture",
+   "sentences": [
+    {
+     "text": "Today we are going to study how plants make their own food.",
+     "pause": 0.4
+    },
+    {
+     "text": "This process is called photosynthesis.",
+     "pause": 0.4
+    },
+    {
+     "text": "It takes place inside small structures called chloroplasts.",
+     "pause": 0.4
+    },
+    {
+     "text": "Chloroplasts contain a green pigment named chlorophyll which captures sunlight.",
+     "pause": 0.4
+    },
+    {
+     "text": "That pigment reflects green light, and this is why leaves look green.",
+     "pause": 0.4
+    },
+    {
+     "text": "The first stage is known as the light dependent reactions.",
+     "pause": 2.5
+    },
+    {
+     "text": "Water molecules are split and oxygen is released as a by product.",
+     "pause": 0.4
+    },
+    {
+     "text": "The energy is stored in a molecule called A T P.",
+     "pause": 0.4
+    },
+    {
+     "text": "The second stage is the Calvin cycle.",
+     "pause": 2.5
+    },
+    {
+     "text": "Here carbon dioxide from the air is turned into sugar.",
+     "pause": 0.4
+    },
+    {
+     "text": "This stage does not need light directly.",
+     "pause": 0.4
+    },
+    {
+     "text": "The gas enters the leaf through tiny pores called stomata.",
+     "pause": 0.4
+    },
+    {
+     "text": "Several factors limit the speed of the process.",
+     "pause": 2.5
+    },
+    {
+     "text": "On a cold day the enzymes work slowly and growth almost stops.",
+     "pause": 0.4
+    },
+    {
+     "text": "When water is scarce the pores close to prevent the plant from drying out.",
+     "pause": 0.4
+    },
+    {
+     "text": "Farmers use greenhouses to control these conditions.",
+     "pause": 0.4
+    },
+    {
+     "text": "For homework, read chapter seven and answer the first five questions.",
+     "pause": 2.5
+    },
+    {
+     "text": "The exam will be held on the second Friday of November.",
+     "pause": 0.4
+    },
+    {
+     "text": "It counts for forty percent of the final grade.",
+     "pause": 0.4
+    },
+    {
+     "text": "Office hours are on Wednesday afternoon.",
+     "pause": 0.4
+    }
+   ]
+  },
+  "hiring-sync": {
+   "title": "Quarterly planning sync",
+   "sentences": [
+    {
+     "text": "Let us go through the plan for the next quarter.",
+     "pause": 0.4
+    },
+    {
+     "text": "We have budget for four new people, two engineers, one designer and one analyst.",
+     "pause": 0.4
+    },
+    {
+     "text": "Interviews for the engineering positions begin next week.",
+     "pause": 0.4
+    },
+    {
+     "text": "Maria will review the applications before Thursday.",
+     "pause": 0.4
+    },
+    {
+     "text": "The mobile application is behind schedule.",
+     "pause": 2.5
+    },
+    {
+     "text": "The release moves from April to the middle of June.",
+     "pause": 0.4
+    },
+    {
+     "text": "The main reason is that the offline mode was harder than we expected.",
+     "pause": 0.4
+    },
+    {
+     "text": "Tom suggested that we drop the tablet version for now, and everyone agreed.",
+     "pause": 0.4
+    },
+    {
+     "text": "Let us discuss the office move.",
+     "pause": 2.5
+    },
+    {
+     "text": "Our lease ends in August and the landlord wants a higher rent.",
+     "pause": 0.4
+    },
+    {
+     "text": "We found a cheaper place near the central station.",
+     "pause": 0.4
+    },
+    {
+     "text": "The new building has a gym and space for one hundred bicycles.",
+     "pause": 0.4
+    },
+    {
+     "text": "About remote work, the policy stays the same.",
+     "pause": 2.5
+    },
+    {
+     "text": "Everybody comes in on Tuesdays and Thursdays.",
+     "pause": 0.4
+    },
+    {
+     "text": "The other days are flexible.",
+     "pause": 0.4
+    },
+    {
+     "text": "One more thing about the customer survey.",
+     "pause": 2.5
+    },
+    {
+     "text": "Satisfaction went up from seventy one to seventy nine percent.",
+     "pause": 0.4
+    },
+    {
+     "text": "People love the faster delivery but they complain about the confusing invoices.",
+     "pause": 0.4
+    },
+    {
+     "text": "Lena will redesign the invoices before summer.",
+     "pause": 0.4
+    },
+    {
+     "text": "That is everything, have a good weekend.",
+     "pause": 0.4
+    }
+   ]
+  }
+ },
+ "questions": [
+  {
+   "question": "What was the root cause of the checkout errors?",
+   "video": "incident-review",
+   "sentences": [
+    6
+   ],
+   "kind": "keyword"
+  },
+  {
+   "question": "Who replaced the certificate?",
+   "video": "incident-review",
+   "sentences": [
+    8
+   ],
+   "kind": "keyword"
+  },
+  {
+   "question": "How many orders failed?",
+   "video": "incident-review",
+   "sentences": [
+    5
+   ],
+   "kind": "keyword"
+  },
+  {
+   "question": "When was the status page updated?",
+   "video": "incident-review",
+   "sentences": [
+    12
+   ],
+   "kind": "keyword"
+  },
+  {
+   "question": "What discount are we offering on the next order?",
+   "video": "incident-review",
+   "sentences": [
+    18
+   ],
+   "kind": "keyword"
+  },
+  {
+   "question": "Why did the payment page go down?",
+   "video": "incident-review",
+   "sentences": [
+    6
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "Why did we miss the renewal deadline?",
+   "video": "incident-review",
+   "sentences": [
+    7
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "How will customers be refunded for duplicate payments?",
+   "video": "incident-review",
+   "sentences": [
+    17
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "How quickly do we have to inform clients when something breaks?",
+   "video": "incident-review",
+   "sentences": [
+    14
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "How much money did the outage cost us?",
+   "video": "incident-review",
+   "sentences": [
+    19
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "Who is allowed to drive a forklift?",
+   "video": "warehouse-safety",
+   "sentences": [
+    10
+   ],
+   "kind": "keyword"
+  },
+  {
+   "question": "What is the speed limit inside the building?",
+   "video": "warehouse-safety",
+   "sentences": [
+    13
+   ],
+   "kind": "keyword"
+  },
+  {
+   "question": "Where are the gloves?",
+   "video": "warehouse-safety",
+   "sentences": [
+    4
+   ],
+   "kind": "keyword"
+  },
+  {
+   "question": "What should I do if I discover a fire?",
+   "video": "warehouse-safety",
+   "sentences": [
+    15
+   ],
+   "kind": "keyword"
+  },
+  {
+   "question": "Which protective clothing do I need to wear?",
+   "video": "warehouse-safety",
+   "sentences": [
+    2,
+    3
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "How do I pick up something heavy without hurting myself?",
+   "video": "warehouse-safety",
+   "sentences": [
+    6,
+    7
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "Where is the evacuation assembly point?",
+   "video": "warehouse-safety",
+   "sentences": [
+    17
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "Can I take the lift during an evacuation?",
+   "video": "warehouse-safety",
+   "sentences": [
+    16
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "Where can pedestrians walk?",
+   "video": "warehouse-safety",
+   "sentences": [
+    11
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "How do I export a report?",
+   "video": "product-demo",
+   "sentences": [
+    6
+   ],
+   "kind": "keyword"
+  },
+  {
+   "question": "How much does the business plan cost?",
+   "video": "product-demo",
+   "sentences": [
+    19
+   ],
+   "kind": "keyword"
+  },
+  {
+   "question": "Which roles can administrators assign?",
+   "video": "product-demo",
+   "sentences": [
+    14
+   ],
+   "kind": "keyword"
+  },
+  {
+   "question": "Where do I change the date period?",
+   "video": "product-demo",
+   "sentences": [
+    4
+   ],
+   "kind": "keyword"
+  },
+  {
+   "question": "In which country is my data hosted?",
+   "video": "product-demo",
+   "sentences": [
+    16
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "How do I get warned when revenue drops?",
+   "video": "product-demo",
+   "sentences": [
+    11,
+    12
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "Is there a tier that costs nothing?",
+   "video": "product-demo",
+   "sentences": [
+    18
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "Can I end my subscription early?",
+   "video": "product-demo",
+   "sentences": [
+    20
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "Can reports be delivered automatically?",
+   "video": "product-demo",
+   "sentences": [
+    7
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "What does chlorophyll do?",
+   "video": "biology-lecture",
+   "sentences": [
+    4
+   ],
+   "kind": "keyword"
+  },
+  {
+   "question": "What happens in the Calvin cycle?",
+   "video": "biology-lecture",
+   "sentences": [
+    9,
+    10
+   ],
+   "kind": "keyword"
+  },
+  {
+   "question": "When is the exam?",
+   "video": "biology-lecture",
+   "sentences": [
+    18
+   ],
+   "kind": "keyword"
+  },
+  {
+   "question": "Why do leaves look green?",
+   "video": "biology-lecture",
+   "sentences": [
+    5
+   ],
+   "kind": "keyword"
+  },
+  {
+   "question": "How does temperature affect photosynthesis?",
+   "video": "biology-lecture",
+   "sentences": [
+    14
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "Where does the oxygen we breathe come from?",
+   "video": "biology-lecture",
+   "sentences": [
+    7
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "What happens to a plant during a drought?",
+   "video": "biology-lecture",
+   "sentences": [
+    15
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "How do plants take in CO2?",
+   "video": "biology-lecture",
+   "sentences": [
+    12
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "When do interviews for engineering positions begin?",
+   "video": "hiring-sync",
+   "sentences": [
+    3
+   ],
+   "kind": "keyword"
+  },
+  {
+   "question": "What does the new building have?",
+   "video": "hiring-sync",
+   "sentences": [
+    12
+   ],
+   "kind": "keyword"
+  },
+  {
+   "question": "When will the mobile app launch?",
+   "video": "hiring-sync",
+   "sentences": [
+    6
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "Why was the app delayed?",
+   "video": "hiring-sync",
+   "sentences": [
+    7
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "Which days do we have to be in the office?",
+   "video": "hiring-sync",
+   "sentences": [
+    14
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "How many employees are we going to recruit?",
+   "video": "hiring-sync",
+   "sentences": [
+    2
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "Why are we relocating?",
+   "video": "hiring-sync",
+   "sentences": [
+    10
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "What are customers unhappy about?",
+   "video": "hiring-sync",
+   "sentences": [
+    18
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "question": "What is the capital of Australia?",
+   "video": null,
+   "sentences": [],
+   "kind": "none"
+  },
+  {
+   "question": "How do I reset my password?",
+   "video": null,
+   "sentences": [],
+   "kind": "none"
+  },
+  {
+   "question": "Which football team won the championship?",
+   "video": null,
+   "sentences": [],
+   "kind": "none"
+  },
+  {
+   "question": "What is the recipe for chocolate cake?",
+   "video": null,
+   "sentences": [],
+   "kind": "none"
+  },
+  {
+   "question": "Who won the presidential election?",
+   "video": null,
+   "sentences": [],
+   "kind": "none"
+  },
+  {
+   "question": "How do I train a neural network?",
+   "video": null,
+   "sentences": [],
+   "kind": "none"
+  }
+ ]
+}

@@ -49,7 +49,7 @@ class SpeechSegment(_Interval):
 
 class Transcription(BaseModel):
     language: str | None = None
-    segments: tuple[SpeechSegment, ...] = Field(min_length=1)
+    segments: tuple[SpeechSegment, ...] = ()
 
 
 class Transcriber(Protocol):
@@ -63,7 +63,19 @@ def _word(word: str, start: float, end: float) -> WordTimestamp:
 
 
 class FasterWhisper:
-    def __init__(self, model: str = "tiny"):
+    def __init__(
+        self,
+        model: str = "base.en",
+        *,
+        device: str = "cpu",
+        compute_type: str = "int8",
+        batch_size: int = 1,
+    ):
+        self.device, self.compute_type, self.batch_size = (
+            device,
+            compute_type,
+            batch_size,
+        )
         self.model = model
 
     @cached_property
@@ -74,14 +86,30 @@ class FasterWhisper:
             raise RuntimeError(
                 "Install videofaq[faster-whisper] for Faster-Whisper"
             ) from exc
-        return WhisperModel(self.model, device="cpu", compute_type="int8")
+        engine = WhisperModel(
+            self.model, device=self.device, compute_type=self.compute_type
+        )
+        if self.batch_size > 1:
+            from faster_whisper import BatchedInferencePipeline
+
+            return BatchedInferencePipeline(model=engine)
+        return engine
 
     def transcribe(
         self, path: Path, *, language: str | None = None, word_timestamps: bool = False
     ) -> Transcription:
-        segments, info = self._engine.transcribe(
-            str(path), language=language, word_timestamps=word_timestamps
-        )
+        engine = self._engine
+        try:
+            # Without voice detection, Whisper invents words for silent recordings.
+            segments, info = engine.transcribe(
+                str(path),
+                language=language,
+                word_timestamps=word_timestamps,
+                vad_filter=True,
+                **({"batch_size": self.batch_size} if self.batch_size > 1 else {}),
+            )
+        except IndexError as exc:
+            raise ValueError("The file has no audio track") from exc
         return Transcription(
             language=info.language,
             segments=tuple(
@@ -106,7 +134,8 @@ class FasterWhisper:
 class OpenAIWhisper:
     """Local openai-whisper model. Requires ffmpeg on PATH."""
 
-    def __init__(self, model: str = "tiny"):
+    def __init__(self, model: str = "base.en", *, device: str = "cpu"):
+        self.device = device
         self.model = model
 
     @cached_property
@@ -115,7 +144,7 @@ class OpenAIWhisper:
             import whisper
         except ImportError as exc:
             raise RuntimeError("Install videofaq[whisper] for OpenAI Whisper") from exc
-        return whisper.load_model(self.model, device="cpu")
+        return whisper.load_model(self.model, device=self.device)
 
     def transcribe(
         self, path: Path, *, language: str | None = None, word_timestamps: bool = False

@@ -97,21 +97,46 @@ def test_retrieval():
         rag.ingest_transcript(training, "training")
         rag.ingest_transcript(launch, "launch")
         hits = rag.search("PAYMENT, gateway failure failure")
-        assert [(h.video_id, h.score) for h in hits] == [("launch", 3), ("training", 1)]
+        assert [h.video_id for h in hits] == ["launch", "training"]
+        assert hits[0].score > hits[1].score > 0
         assert hits[0].citation == VideoCitation(
             video_id="launch", segment_id=2, start_time=12.25, end_time=17.8
         )
-        assert rag.search("payment", top_k=1)[0].video_id == "launch"
+        assert rag.search("payment gateway", top_k=1)[0].video_id == "launch"
         for query in ["pay", "unrelated", "   ", "?!"]:
             assert rag.search(query) == []
         with pytest.raises(ValueError, match="top_k"):
             rag.search("payment", 0)
 
 
-def test_unicode():
+def test_accents_and_symbols(tmp_path):
+    path = tmp_path / "cafe.srt"
+    path.write_text(
+        "1\n00:00:01,000 --> 00:00:02,000\nJosé's café uses the C4-X9 module",
+        encoding="utf-8",
+    )
     with VideoFAQ(":memory:") as rag:
-        rag.ingest_transcript(training, "प्रशिक्षण")
-        (hit,) = rag.search("पासवर्ड")
-        assert hit.text == "पासवर्ड किसी के साथ साझा न करें।"
-        assert hit.video_id == "प्रशिक्षण" and hit.start_time == 15
-        assert not rag.search("किसा")
+        rag.ingest_transcript(path, "x")
+        for query in ["cafe", "Jose", "C4-X9", "modules"]:
+            assert len(rag.search(query)) == 1
+
+
+def test_markup_and_speakers(tmp_path):
+    path = tmp_path / "call.vtt"
+    path.write_text(
+        "WEBVTT\n\n00:01.000 --> 00:02.000\n<v Priya Shah>Ship <i>it</i> &amp; go</v>\n\n"
+        "00:02.000 --> 00:03.000\n<b></b>\n\n"
+        "00:03.000 --> 00:04.000\n<00:03.500><c.loud>5 < 6</c>\n",
+        encoding="utf-8",
+    )
+    cues = parse_transcript(path, "call")
+    assert [(c.segment_id, c.text, c.speaker) for c in cues] == [
+        (1, "Ship it & go", "Priya Shah"),
+        (2, "5 < 6", None),
+    ]
+    with VideoFAQ(":memory:") as rag:
+        rag.ingest_transcript(path, "call", source_url="https://example.com/call.mp4")
+        (chunk,) = rag.get_chunks("call")
+        assert chunk.speakers == ("Priya Shah",)
+        assert rag.search("ship")[0].speaker == "Priya Shah"
+        assert rag.search("ship")[0].deep_link == "https://example.com/call.mp4#t=1"

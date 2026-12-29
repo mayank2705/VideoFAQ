@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "videofaq"
 version = "0.1.0"
-description = "Local transcript search with timestamped video citations"
+description = "Search English video recordings and cite the exact moment"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
@@ -13,9 +13,20 @@ authors = [{name = "Mayank Bansal"}]
 dependencies = ["pydantic>=2.7,<3"]
 
 [project.optional-dependencies]
+config = ["pyyaml>=6,<7"]
+api = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1"]
+agents = ["langgraph>=1,<2"]
+evaluation = ["numpy>=1.26", "psutil>=6"]
+faiss = ["faiss-cpu>=1.9,<2"]
+openai = ["openai>=1.50,<3"]
 faster-whisper = ["faster-whisper>=1.1,<2"]
 whisper = ["openai-whisper>=20240930"]
-dev = ["pytest>=8,<10", "ruff>=0.11,<1"]
+embeddings = ["fastembed>=0.10,<1"]
+azure = ["azure-search-documents>=11.5,<13"]
+chroma = ["chromadb>=1,<2"]
+pgvector = ["psycopg[binary]>=3.2,<4"]
+qdrant = ["qdrant-client>=1.12,<2"]
+dev = ["numpy>=1.26", "pytest>=8,<10", "ruff>=0.11,<1", "pyyaml>=6,<7", "psutil>=6"]
 
 [project.scripts]
 videofaq = "videofaq.cli:main"
@@ -25,3 +36,4 @@ select = ["E4","E7","E9","F","I","UP","B"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
