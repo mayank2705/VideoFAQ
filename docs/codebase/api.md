@@ -2,7 +2,7 @@
 
 [src/videofaq/api.py](../../src/videofaq/api.py)
 
-VideoFAQ is a facade. __init__ resolves settings and validates injected strategies before opening TranscriptStore. _speech_provider memoizes the selected adapter. ingest_transcript and ingest_media create the same validated records. _save controls replacement and local rollback. _index delegates batching while _unindex handles external lifecycle. sync skips completed destinations. _scope intersects IDs before reads. search validates options, caches only query embeddings, calls search or an injected retriever and optionally reranks. ask delegates evidence validation. plan_reindex compares metadata. reindex rebuilds from original cues. close releases owned resources.
+VideoFAQ is a facade. __init__ resolves settings and validates injected strategies before opening TranscriptStore. _speech_provider memoizes the selected adapter. ingest_transcript and ingest_media create the same validated records. get_transcript reads timed cues directly from SQLite so overlapping chunks never duplicate lines in the transcript. _save controls replacement and local rollback. _index delegates batching while _unindex handles external lifecycle. sync skips completed destinations. _scope intersects IDs before reads. search validates options, caches only query embeddings, calls search or an injected retriever and optionally reranks. ask delegates evidence validation. plan_reindex compares metadata. reindex rebuilds from original cues. close releases owned resources.
 
 **Example**  search('gateway') → launch#2 after ingest
 
@@ -28,24 +28,25 @@ Definition | Inputs or fields | Return or bases | Decorators and principal calls
 [VideoFAQ._speech_provider L255](../../src/videofaq/api.py#L255) | `self` | `inferred` | `OpenAIWhisper, SpeechSettings, FasterWhisper`
 [VideoFAQ.ingest_transcript L271](../../src/videofaq/api.py#L271) | `self, path: str \| Path, video_id: str, *, title: str \| None=None, language: str \| None='en', source_url: str \| None=None, replace: bool=False` | `VideoDocument` | `Path, VideoDocument, _file_hash, parse_transcript, self._save, self._store.indexed_in, self._store.metadata, all, ValueError, self.get_video`
 [VideoFAQ.ingest_media L310](../../src/videofaq/api.py#L310) | `self, path: str \| Path, *, video_id: str \| None=None, transcriber: Transcriber \| None=None, language: str \| None \| object=_DEFAULT, word_timestamps: bool \| None=None, source_url: str \| None=None, replace: bool=False` | `IngestReport` | `Path, media_files, root.is_dir, IngestReport, ValueError, self._speech_provider, getattr, isinstance, type, file.relative_to(root).as_posix`
-[VideoFAQ.sync L415](../../src/videofaq/api.py#L415) | `self` | `list[str]` | `ValueError, self.videos, self._index`
-[VideoFAQ.delete_video L425](../../src/videofaq/api.py#L425) | `self, video_id: str` | `bool` | `self._unindex, self._store.delete, self.get_video`
-[VideoFAQ.videos L433](../../src/videofaq/api.py#L433) | `self` | `list[VideoDocument]` | `self._store.videos`
-[VideoFAQ.get_video L438](../../src/videofaq/api.py#L438) | `self, video_id: str` | `VideoDocument \| None` | `self._scope, self._store.get_video`
-[VideoFAQ.get_chunks L441](../../src/videofaq/api.py#L441) | `self, video_id: str` | `list[Chunk]` | `self._scope, self._store.chunks`
-[VideoFAQ.get_words L445](../../src/videofaq/api.py#L445) | `self, video_id: str, segment_id: int` | `list[WordTimestamp]` | `self._scope, self._store.get_words`
-[VideoFAQ.search L453](../../src/videofaq/api.py#L453) | `self, query: str, top_k: int \| None=None, *, video_ids: Sequence[str] \| None=None, min_similarity: float \| None=None, mode: Mode \| None=None, explain: bool=False, language: str \| None=None, speaker: str \| None=None` | `list[SearchResult] \| ExplainedResults` | `perf_counter, QuerySettings.model_validate, self._scope, set, ExplainedResults, ValueError, isinstance, max, list, sorted`
-[VideoFAQ._scope L606](../../src/videofaq/api.py#L606) | `self, video_ids` | `inferred` | `_ids`
-[VideoFAQ.ask L612](../../src/videofaq/api.py#L612) | `self, question: str, *, session_id: str \| None=None, video_ids: Sequence[str] \| None=None` | `Answer` | `answer, self._scope`
-[VideoFAQ.reindex L629](../../src/videofaq/api.py#L629) | `self, progress: Callable[[str, int, int], None] \| None=None` | `list[str]` | `self.videos, any, ValueError, self._store.atomic, enumerate, self._store.metadata, self._store.rebuild, self._index, isinstance, self._chunks`
-[VideoFAQ._save L656](../../src/videofaq/api.py#L656) | `self, document: VideoDocument, segments: list[TranscriptSegment], content_hash: str, words: dict[int, tuple[WordTimestamp, ...]] \| None=None, *, replace: bool, speech: dict \| None=None` | `None` | `self._chunks, ValueError, isinstance, self._store.add, self._index, self._scope, self._store.atomic, nullcontext, self._unindex, self._metadata`
-[VideoFAQ._index L684](../../src/videofaq/api.py#L684) | `self, video_id: str` | `bool` | `self._store.metadata, meta.get, ValueError, index_video, signature, isinstance, self._store.atomic, nullcontext`
-[VideoFAQ._unindex L707](../../src/videofaq/api.py#L707) | `self, video_id: str` | `None` | `self._store.indexed_in, self._vectors.delete, self._store.set_indexed, ValueError, self._store.chunks`
-[VideoFAQ.close L719](../../src/videofaq/api.py#L719) | `self` | `None` | `self._cache.clear, self._store.close, isinstance, self._embedder._engine.close, vars`
-[VideoFAQ.__enter__ L729](../../src/videofaq/api.py#L729) | `self` | `Self` | `—`
-[VideoFAQ.__exit__ L732](../../src/videofaq/api.py#L732) | `self, exc_type: type[BaseException] \| None, exc: BaseException \| None, tb: TracebackType \| None` | `None` | `self.close`
-[_ids L741](../../src/videofaq/api.py#L741) | `values: Sequence[str] \| None` | `list[str] \| None` | `list, isinstance, any, ValueError, dict.fromkeys, v.strip`
-[_file_hash L751](../../src/videofaq/api.py#L751) | `path: Path` | `str` | `path.open, hashlib.file_digest(file, 'sha256').hexdigest, hashlib.file_digest`
+[VideoFAQ.sync L419](../../src/videofaq/api.py#L419) | `self` | `list[str]` | `ValueError, self.videos, self._index`
+[VideoFAQ.delete_video L429](../../src/videofaq/api.py#L429) | `self, video_id: str` | `bool` | `self._unindex, self._store.delete, self.get_video`
+[VideoFAQ.videos L437](../../src/videofaq/api.py#L437) | `self` | `list[VideoDocument]` | `self._store.videos`
+[VideoFAQ.get_video L442](../../src/videofaq/api.py#L442) | `self, video_id: str` | `VideoDocument \| None` | `self._scope, self._store.get_video`
+[VideoFAQ.get_transcript L445](../../src/videofaq/api.py#L445) | `self, video_id: str` | `list[TranscriptSegment]` | `self._scope, self._store.segments`
+[VideoFAQ.get_chunks L454](../../src/videofaq/api.py#L454) | `self, video_id: str` | `list[Chunk]` | `self._scope, self._store.chunks`
+[VideoFAQ.get_words L458](../../src/videofaq/api.py#L458) | `self, video_id: str, segment_id: int` | `list[WordTimestamp]` | `self._scope, self._store.get_words`
+[VideoFAQ.search L466](../../src/videofaq/api.py#L466) | `self, query: str, top_k: int \| None=None, *, video_ids: Sequence[str] \| None=None, min_similarity: float \| None=None, mode: Mode \| None=None, explain: bool=False, language: str \| None=None, speaker: str \| None=None` | `list[SearchResult] \| ExplainedResults` | `perf_counter, QuerySettings.model_validate, self._scope, set, ExplainedResults, ValueError, isinstance, max, list, sorted`
+[VideoFAQ._scope L619](../../src/videofaq/api.py#L619) | `self, video_ids` | `inferred` | `_ids`
+[VideoFAQ.ask L625](../../src/videofaq/api.py#L625) | `self, question: str, *, session_id: str \| None=None, video_ids: Sequence[str] \| None=None` | `Answer` | `answer, self._scope`
+[VideoFAQ.reindex L642](../../src/videofaq/api.py#L642) | `self, progress: Callable[[str, int, int], None] \| None=None` | `list[str]` | `self.videos, any, ValueError, self._store.atomic, enumerate, self._store.metadata, self._store.rebuild, self._index, isinstance, self._chunks`
+[VideoFAQ._save L669](../../src/videofaq/api.py#L669) | `self, document: VideoDocument, segments: list[TranscriptSegment], content_hash: str, words: dict[int, tuple[WordTimestamp, ...]] \| None=None, *, replace: bool, speech: dict \| None=None` | `None` | `self._chunks, ValueError, isinstance, self._store.add, self._index, self._scope, self._store.atomic, nullcontext, self._unindex, self._metadata`
+[VideoFAQ._index L697](../../src/videofaq/api.py#L697) | `self, video_id: str` | `bool` | `self._store.metadata, meta.get, ValueError, index_video, signature, isinstance, self._store.atomic, nullcontext`
+[VideoFAQ._unindex L720](../../src/videofaq/api.py#L720) | `self, video_id: str` | `None` | `self._store.indexed_in, self._vectors.delete, self._store.set_indexed, ValueError, self._store.chunks`
+[VideoFAQ.close L732](../../src/videofaq/api.py#L732) | `self` | `None` | `self._cache.clear, self._store.close, isinstance, self._embedder._engine.close, vars`
+[VideoFAQ.__enter__ L742](../../src/videofaq/api.py#L742) | `self` | `Self` | `—`
+[VideoFAQ.__exit__ L745](../../src/videofaq/api.py#L745) | `self, exc_type: type[BaseException] \| None, exc: BaseException \| None, tb: TracebackType \| None` | `None` | `self.close`
+[_ids L754](../../src/videofaq/api.py#L754) | `values: Sequence[str] \| None` | `list[str] \| None` | `list, isinstance, any, ValueError, dict.fromkeys, v.strip`
+[_file_hash L764](../../src/videofaq/api.py#L764) | `path: Path` | `str` | `path.open, hashlib.file_digest(file, 'sha256').hexdigest, hashlib.file_digest`
 
 ## Independent check
 

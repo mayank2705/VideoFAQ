@@ -37,6 +37,12 @@ Updated README, usage, SECURITY, CHANGELOG, CONTRIBUTING, ROADMAP, CI, .gitignor
 
 The [repository guide](../README.md) now traces ingestion and hybrid search with two Mermaid diagrams, shows how to reproduce an answer and an abstention, and compares provider capabilities and benchmark limitations. Azure AI Search supplies vector candidates. Native Azure hybrid retrieval and semantic reranking are pending. The local staging scope includes source, synthetic tests and fixtures, benchmark evidence, examples, documentation and portable project configuration. Local environments, databases, credentials and model caches remain excluded.
 
+## Direct video ingestion verification
+
+The [video quick start](../README.md#transcribe-local-media) demonstrates direct file ingestion with transcription and embeddings enabled. Added `get_transcript(video_id)` for scoped reads of the original timed cues and offline regression tests covering MP4, WebM, restart, duplicate handling and access filtering. The suite now passes 84 tests with the same six optional skips.
+
+A separate Windows smoke test encoded one synthetic English utterance into MP4 (H.264/AAC) and WebM (VP8/Opus). Faster-Whisper base.en on CPU and FastEmbed BGE small produced three timed cues per recording. With max_words=8 and context_window=0, the two files yielded six passages, six passage vectors and six cue vectors. Both retrieved the payment line at 2.38–4.94 s. Reopening preserved both transcripts and indexes. With default chunking, the README example grouped all three MP4 cues into one passage. These checks cover container decoding and data flow, not general speech accuracy. The fixtures remain local.
+
 ## Next engineering steps
 
 1. Freeze a new blind split of longer, noisy and multilingual clips, label neighboring cues and multi-fact answers. Compare radius zero, radius one and a two-stage line selector before proposing a default change.

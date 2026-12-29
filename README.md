@@ -10,7 +10,7 @@ Search a recording by what people said. VideoFAQ is a Python library and CLI tha
 
 The default search runs offline using SQLite FTS5 and BM25. Pydantic is the only direct runtime dependency. Transcription, embeddings, reranking and hosted services are optional.
 
-[Quick start](#quick-start) · [Architecture](#architecture) · [Search modes](#search-modes) · [Providers](#providers-and-storage) · [Benchmarks](#benchmarks) · [Developer guides](#developer-guides)
+[Quick start](#quick-start) · [Start with a video](#transcribe-local-media) · [Architecture](#architecture) · [Search modes](#search-modes) · [Providers](#providers-and-storage) · [Benchmarks](#benchmarks) · [Developer guides](#developer-guides)
 
 ## Quick start
 
@@ -29,6 +29,8 @@ With uv, use `uv venv --python 3.11` and `uv pip install -e .`, then activate th
 launch [12.250-17.800s] A payment gateway failure will pause the rollout.
 training [8.500-12.000s] Verify the payment reference before issuing a refund.
 ```
+
+**Already have an MP4 or WebM?** [Pass the video directly to `ingest_media()`](#transcribe-local-media). VideoFAQ can transcribe, chunk and embed it in one call. No subtitle file is required.
 
 ### Search and ask in Python
 
@@ -77,7 +79,7 @@ A **cue** is one timed line of speech. A **passage** groups neighboring cues so 
 ```mermaid
 flowchart TD
     Subs[SRT or WebVTT] --> Parse[Parse text and timestamps]
-    Media[Audio or video] --> Speech[Optional speech provider]
+    Media[MP4, WebM or other local media] --> Decode[Decode audio track] --> Speech[Transcribe speech with timestamps]
     Parse --> Cues[Timed cues]
     Speech --> Cues
     Cues --> Group[Group cues into passages]
@@ -224,15 +226,45 @@ with VideoFAQ(":memory:", config=settings, embedding_provider="local") as app:
 
 ## Transcribe local media
 
+Give `ingest_media()` a local video or audio file. The transcription provider decodes the audio track and creates timed speech segments. VideoFAQ stores the transcript in SQLite, groups the segments into passages and builds the BM25 index. With an embedder configured, the **same call** generates passage and cue-window vectors. You can search immediately.
+
+Supported video extensions are `.mp4`, `.webm`, `.mkv`, `.mov` and `.avi`. Audio inputs include `.wav`, `.mp3`, `.flac`, `.m4a` and `.ogg`. The file must contain a decodable audio track. VideoFAQ searches speech and does not analyze on-screen text or silent frames.
+
+### Video to hybrid search in Python
+
 ```powershell
-python -m pip install -e ".[faster-whisper]"
-videofaq --db media.db ingest-media meeting.mp4 --word-timestamps --url https://example.com/meeting.mp4
-videofaq --db media.db search "launch"
+python -m pip install -e ".[faster-whisper,embeddings]"
 ```
 
-Faster-Whisper defaults to `base.en` on CPU with INT8. For local OpenAI Whisper, install `.[whisper]`, make FFmpeg available on PATH and pass `--provider whisper`. Both providers can download weights on first use.
+Replace `meeting.mp4` with a local recording. The first run can download both models.
 
-Pass a directory to import recordings recursively. Unchanged files are skipped and failures are reported per file. For word-level timings use `app.get_words(video_id, segment_id)` after importing with `word_timestamps=True`. See the [media example](examples/media.py) and [supported input behavior](docs/usage.md).
+```python
+from videofaq import VideoFAQ
+
+with VideoFAQ("meetings.db", embedding_provider="local") as app:
+    report = app.ingest_media("meeting.mp4", video_id="meeting", word_timestamps=True)
+    cues = app.get_transcript("meeting")
+    passages = app.get_chunks("meeting")
+    print(len(cues), "timed cues,", len(passages), "passages")
+
+    for hit in app.search("payment gateway", video_ids=["meeting"]):
+        print(hit.start_time, hit.end_time, hit.text)
+```
+
+`get_transcript()` reads the original cues in chronological order, without overlapping passage text or another transcription run. Use `app.get_words("meeting", segment_id)` to inspect word timings. An empty transcript can indicate silence. If you only need a standalone transcription, call `FasterWhisper().transcribe(path)` with a `pathlib.Path`.
+
+### Equivalent CLI workflow
+
+```powershell
+videofaq --db meetings.db --semantic ingest-media meeting.mp4 --video-id meeting --word-timestamps
+videofaq --db meetings.db search "payment gateway" --mode hybrid --video-id meeting
+```
+
+For BM25 alone, install `.[faster-whisper]`, omit `embedding_provider` in Python or `--semantic` on CLI ingestion and use `--mode bm25`. You can add embeddings later with `sync()` without decoding the recording again.
+
+Faster-Whisper defaults to `base.en` on CPU with INT8. For local OpenAI Whisper, install `.[whisper]`, make FFmpeg available on PATH and pass `--provider whisper`. Supply `--url` for a playback link. The URL is metadata and the input must still be a local path.
+
+For batch ingestion, pass a directory to `app.ingest_media("recordings")` without a single video ID. The importer scans recursively, skips unchanged recordings and reports per-file errors in `report.failed`. The [local worker](examples/worker.py) can process trusted files in the background. The sample HTTP service exposes search and answers only. See the [media example](examples/media.py) and [input guide](docs/usage.md).
 
 ## Benchmarks
 

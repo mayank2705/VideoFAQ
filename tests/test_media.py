@@ -99,6 +99,41 @@ def test_directory_search_and_reopen(tmp_path, provider):
         assert rag.get_words(hit.video_id, 1) == []
 
 
+@pytest.mark.parametrize("suffix", [".mp4", ".webm"])
+def test_video_to_searchable_transcript(tmp_path, provider, embedder, suffix):
+    pytest.importorskip("numpy")
+    path = tmp_path / f"meeting{suffix}"
+    path.write_bytes(b"synthetic media for the fake transcriber")
+    db = tmp_path / "meetings.db"
+    with VideoFAQ(db, transcriber=provider, embedder=embedder) as app:
+        report = app.ingest_media(path, video_id="meeting", word_timestamps=True)
+        assert report.imported[0].video_id == "meeting"
+        cues = app.get_transcript("meeting")
+        assert [(c.segment_id, c.start_time, c.end_time, c.text) for c in cues] == [
+            (1, 0, 1, "Welcome"),
+            (2, 2, 4, "Payment failed"),
+        ]
+        assert app.get_chunks("meeting")[0].segment_ids == (1, 2)
+        assert app.get_words("meeting", 2)[0].word == "Payment"
+        assert embedder.documents == 3  # One passage and two timed cue windows.
+
+    with VideoFAQ(db, transcriber=provider, embedder=embedder) as app:
+        assert app.get_transcript("meeting") == cues
+        assert app.get_transcript("missing") == []
+        assert app.search("payment", mode="bm25")[0].segment_id == 2
+        assert app.search("checkout", mode="semantic")[0].similarity > 0
+        assert app.search("payment", explain=True).diagnostics.algorithm == "hybrid"
+        repeat = app.ingest_media(path, video_id="meeting", word_timestamps=True)
+        assert repeat.skipped == ("meeting",)
+        provider.transcribe.assert_called_once_with(
+            path, language="en", word_timestamps=True
+        )
+        assert embedder.documents == 3
+
+    with VideoFAQ(db, authorized_video_ids=[]) as restricted:
+        assert restricted.get_transcript("meeting") == []
+
+
 def test_legacy_database_and_duplicate(tmp_path, provider):
     db = tmp_path / "legacy.db"
     conn = sqlite3.connect(db)
@@ -149,6 +184,7 @@ def test_silent_recording(tmp_path):
     silent = Mock(transcribe=Mock(return_value=Transcription(language="en")))
     with VideoFAQ(tmp_path / "video.db") as rag:
         assert rag.ingest_media(tmp_path / "silent.mp4", transcriber=silent).imported
+        assert rag.get_transcript("silent.mp4") == []
         assert rag.get_chunks("silent.mp4") == rag.search("anything") == []
 
 

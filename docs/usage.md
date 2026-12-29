@@ -1,5 +1,15 @@
 # Input and search behavior
 
+## Direct recording ingestion
+
+Use [the video quick start](../README.md#transcribe-local-media) to transcribe a local MP4, WebM, MKV, MOV or AVI. The same pipeline accepts WAV, MP3, FLAC, M4A and OGG. File extension checks precede decoding. The provider must support the audio codec. The speech transcript is stored as timed SQLite rows. No intermediate subtitle file is needed.
+
+- Pass `embedding_provider="local"` or inject an embedder to generate vectors as part of ingestion. The default text index works without an embedding model.
+- Read `app.get_transcript(video_id)` for the original TranscriptSegment objects and `app.get_chunks(video_id)` for passages. Silent, missing or out-of-scope videos return no cues. Use `app.get_video(video_id)` to check for an accessible recording.
+- For a directory, check the report's imported, skipped and failed fields. A single-file failure raises an exception. If a file has changed, use `replace=True` to retranscribe it.
+
+## Subtitle files and search
+
 - Supply a UTF-8 file, optionally with a BOM. Separate cues with blank lines. Use SRT times like `00:00:02,500` or WebVTT times like `00:02.500`. A VTT header and blank line must precede cues.
 - The parser supports common text cues. It joins multiline text with spaces, removes inline markup, reads the speaker from WebVTT voice tags and ignores VTT settings and NOTE, STYLE and REGION blocks. It does not validate presentation syntax. A literal `-->` in cue text is unsupported.
 - Use a unique, nonblank video ID. Optional `title`, `language` and `source_url` keywords describe the recording. A `source_url` gives results a `deep_link` to the moment. `get_video(video_id)` returns a VideoDocument with the source filename, or None for an unknown ID.

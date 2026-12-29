@@ -320,6 +320,10 @@ class VideoFAQ:
     ) -> IngestReport:
         """Transcribe one recording or a directory tree.
 
+        The speech provider decodes the audio. VideoFAQ saves timed cues and
+        passages, builds the text index and, when configured, embeds both
+        passages and cue windows. Use get_transcript() to read the saved cues.
+
         Files that are already imported and unchanged are skipped. A changed file
         needs `replace=True`. A single file raises its error. In a directory, each
         failure is reported and the remaining files continue.
@@ -437,6 +441,15 @@ class VideoFAQ:
 
     def get_video(self, video_id: str) -> VideoDocument | None:
         return self._store.get_video(video_id) if self._scope([video_id]) else None
+
+    def get_transcript(self, video_id: str) -> list[TranscriptSegment]:
+        """Read the original timed cues in chronological order without reprocessing.
+
+        Returns an empty list for silent, unknown or out-of-scope recordings.
+        """
+        if not self._scope([video_id]):
+            return []
+        return self._store.segments(video_id)
 
     def get_chunks(self, video_id: str) -> list[Chunk]:
         """Return the video's passages with their metadata, in order."""
