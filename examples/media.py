@@ -12,7 +12,9 @@ def main() -> None:
     parser.add_argument("query")
     args = parser.parse_args()
     with VideoFAQ(":memory:") as rag:
-        rag.ingest_media(args.path, word_timestamps=True)
+        report = rag.ingest_media(args.path, word_timestamps=True)
+        for source, error in report.failed.items():
+            print(f"Skipped {source}: {error}")
         for hit in rag.search(args.query):
             print(
                 f"{hit.video_id} [{hit.start_time:.3f}-{hit.end_time:.3f}s] {hit.text}"

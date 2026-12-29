@@ -79,8 +79,8 @@ def test_directory_search_and_reopen(tmp_path, provider):
         (tmp_path / name).touch()
     db = tmp_path / "video.db"
     with VideoFAQ(db) as rag:
-        docs = rag.ingest_media(tmp_path, transcriber=provider, word_timestamps=True)
-        assert [d.video_id for d in docs] == ["clip.MP4", "team/clip.MP4"]
+        report = rag.ingest_media(tmp_path, transcriber=provider, word_timestamps=True)
+        assert [d.video_id for d in report.imported] == ["clip.MP4", "team/clip.MP4"]
         assert provider.transcribe.call_count == 2
     with VideoFAQ(db) as rag:
         hits = rag.search("payment")
@@ -120,17 +120,36 @@ def test_legacy_database_and_duplicate(tmp_path, provider):
         assert rag.get_words("old", 1) == rag.get_words("new", 2) == []
 
 
-def test_failure_keeps_previous_file(tmp_path, provider):
-    for filename in ["a.mp4", "b.mp4"]:
-        (tmp_path / filename).touch()
-    provider.transcribe.side_effect = [
-        provider.transcribe.return_value,
-        OSError("bad audio"),
-    ]
+def test_directory_continues_and_resumes(tmp_path, provider):
+    good = provider.transcribe.return_value
+    for name in ["a.mp4", "b.mp4", "c.mp4"]:
+        (tmp_path / name).write_text(name)
+    provider.transcribe.side_effect = [good, OSError("bad audio"), good]
     with VideoFAQ(":memory:") as rag:
-        with pytest.raises(RuntimeError, match="b.mp4: bad audio"):
-            rag.ingest_media(tmp_path, transcriber=provider)
-        assert rag.get_video("a.mp4") and rag.get_video("b.mp4") is None
+        report = rag.ingest_media(tmp_path, transcriber=provider)
+        assert [d.video_id for d in report.imported] == ["a.mp4", "c.mp4"]
+        assert report.failed == {"b.mp4": "Transcription failed for b.mp4: bad audio"}
+
+        provider.transcribe.side_effect = [good]
+        report = rag.ingest_media(tmp_path, transcriber=provider)
+        assert [d.video_id for d in report.imported] == ["b.mp4"]
+        assert report.skipped == ("a.mp4", "c.mp4") and not report.failed
+
+        (tmp_path / "a.mp4").write_text("new cut")
+        report = rag.ingest_media(tmp_path, transcriber=provider)
+        assert "already exists" in report.failed["a.mp4"]
+        provider.transcribe.side_effect = OSError("bad audio")
+        with pytest.raises(RuntimeError, match="bad audio"):
+            rag.ingest_media(tmp_path / "a.mp4", transcriber=provider, replace=True)
+        assert rag.search("payment", video_ids=["a.mp4"])  # The old version stays.
+
+
+def test_silent_recording(tmp_path):
+    (tmp_path / "silent.mp4").touch()
+    silent = Mock(transcribe=Mock(return_value=Transcription(language="en")))
+    with VideoFAQ(tmp_path / "video.db") as rag:
+        assert rag.ingest_media(tmp_path / "silent.mp4", transcriber=silent).imported
+        assert rag.get_chunks("silent.mp4") == rag.search("anything") == []
 
 
 def test_bad_inputs(tmp_path):
@@ -149,8 +168,6 @@ def test_bad_inputs(tmp_path):
 
 
 def test_validation():
-    with pytest.raises(ValidationError):
-        Transcription(segments=[])
     with pytest.raises(ValidationError):
         WordTimestamp(word="hello", start_time=2, end_time=1)
     with pytest.raises(ValidationError):
@@ -196,11 +213,14 @@ def test_faster_whisper_cli(monkeypatch, tmp_path):
     )
     assert main() == 0
     module.WhisperModel.assert_called_once_with(
-        "tiny", device="cpu", compute_type="int8"
+        "base.en", device="cpu", compute_type="int8"
     )
     engine.transcribe.assert_called_with(
-        str(tmp_path / "b.wav"), language="en", word_timestamps=True
+        str(tmp_path / "b.wav"), language="en", word_timestamps=True, vad_filter=True
     )
+    engine.transcribe.side_effect = IndexError
+    with pytest.raises(ValueError, match="no audio track"):
+        FasterWhisper().transcribe(tmp_path / "a.wav")
     with VideoFAQ(db) as rag:
         assert len(rag.search("hello")) == 2
         assert rag.get_words("b.wav", 1)[0].word == "Hello"
@@ -211,13 +231,13 @@ def test_openai_whisper(monkeypatch, tmp_path):
     monkeypatch.setitem(sys.modules, "whisper", module)
     engine = module.load_model.return_value
     engine.transcribe.return_value = {
-        "language": "hi",
+        "language": "en",
         "segments": [
             {
-                "text": " नमस्ते",
+                "text": " Hello",
                 "start": 0,
                 "end": 2,
-                "words": [{"word": " नमस्ते", "start": 0.1, "end": 1.9}],
+                "words": [{"word": " Hello", "start": 0.1, "end": 1.9}],
             }
         ],
     }
@@ -227,7 +247,7 @@ def test_openai_whisper(monkeypatch, tmp_path):
         rag.ingest_media(path, transcriber=OpenAIWhisper("base"), word_timestamps=True)
         module.load_model.assert_called_once_with("base", device="cpu")
         engine.transcribe.assert_called_once_with(
-            str(path), language=None, word_timestamps=True, fp16=False, verbose=None
+            str(path), language="en", word_timestamps=True, fp16=False, verbose=None
         )
-        assert rag.search("नमस्ते")[0].language == "hi"
+        assert rag.search("hello")[0].language == "en"
         assert rag.get_words(path.name, 1)[0].end_time == 1.9

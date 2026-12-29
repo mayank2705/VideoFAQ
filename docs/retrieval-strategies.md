@@ -1,0 +1,7 @@
+# Choosing a search mode
+
+`app.search("gateway", mode="bm25", video_ids=["launch"], explain=True)` returns a list subclass with .diagnostics. A plain call returns a list. Diagnostics contain counts and scores, selected IDs and timestamps, filter presence, model, dimensions, cache state, current settings and elapsed milliseconds. Search never calls the chat selector. Null usage means unavailable, including hosted embedding billing. Keep diagnostics private because identifiers and model names may identify a customer.
+
+Choose keyword to compare the old scan, bm25 for rare terms, semantic for nearest passages without lexical scoring, hybrid for weighted RRF plus line localization, or auto to preserve BM25 without embeddings and hybrid with them. A supplied reranker scores passages after line selection. Increasing candidates increases recall opportunities and work. A small configured candidate cap may yield fewer than k. min_similarity applies to dense and hybrid line scoring only. Lexical scores, cosine and reranker logits have different units.
+
+`authorized_video_ids` constrains reads before retrieval. video_ids narrows it further. language and speaker are **video-level** metadata filters, so other speakers in an allowed recording may appear. Use separate databases for isolated tenants. `tests/test_search.py` covers the original defaults and `tests/test_extensions.py` checks custom reranking. See [worked scores](03-retrieval-and-embeddings.md).

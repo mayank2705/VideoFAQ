@@ -1,5 +1,6 @@
 """Strict block parser for UTF-8 SRT and WebVTT text tracks."""
 
+import html
 import re
 from pathlib import Path
 
@@ -17,6 +18,15 @@ def _seconds(value: str, vtt: bool) -> float:
         raise ValueError(f"Invalid timestamp {value!r}")
     h, m, s, ms = map(int, match.groups("0"))
     return h * 3600 + m * 60 + s + ms / 1000
+
+
+def _clean(text: str) -> tuple[str, str | None]:
+    """Remove inline markup. Return the text and the speaker if exactly one is named."""
+    speakers = {s.strip() for s in re.findall(r"<v(?:\.[^\s>]*)?\s+([^>]+)>", text)}
+    text = re.sub(r"</?[A-Za-z][^<>]*>|<[\d:.]+>|\{\\[^}]*\}", "", text)
+    text = " ".join(html.unescape(text).split())
+    speaker = html.unescape(speakers.pop()) if len(speakers) == 1 else None
+    return text, speaker
 
 
 def parse_transcript(
@@ -47,14 +57,19 @@ def parse_transcript(
         timing = lines[0].split()
         if len(timing) < 3 or timing[1] != "-->" or (not vtt and len(timing) != 3):
             raise ValueError(f"Invalid cue timing: {lines[0]!r}")
+        start, end = _seconds(timing[0], vtt), _seconds(timing[2], vtt)
+        text, speaker = _clean(" ".join(lines[1:]))
+        if not text:
+            continue
         segments.append(
             TranscriptSegment(
                 video_id=video_id,
                 segment_id=len(segments) + 1,
-                start_time=_seconds(timing[0], vtt),
-                end_time=_seconds(timing[2], vtt),
-                text=" ".join(line.strip() for line in lines[1:]),
+                start_time=start,
+                end_time=end,
+                text=text,
                 language=language,
+                speaker=speaker,
             )
         )
     if not segments:

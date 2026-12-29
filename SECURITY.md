@@ -1,5 +1,7 @@
 # Security
 
-Treat transcripts and SQLite files as sensitive. The database stores plaintext and the CLI prints matching text. Restrict access to the working directory and avoid uploading private samples or logs.
+Treat transcripts and SQLite files as sensitive. The database stores plaintext and the CLI prints matching text. Restrict access to the working directory and avoid uploading private samples or logs. A vector store other than SQLite receives the full transcript text and metadata, so protect it in the same way. The Python API assumes a trusted caller. Restrict reads with authorized_video_ids, and isolate databases and remote namespaces by tenant. Never expose ingestion paths or arbitrary database handles through an untrusted request. The sample HTTP service uses static bearer tokens and server-owned allowlists. Use TLS, identity management, rotation, rate limits and operational monitoring before external deployment.
+
+Treat questions, queue paths, checkpoints, source URLs and diagnostics as sensitive. Do not put secrets in names, URLs, prompts or model identifiers. Deleting a video does not erase backups, previous vector collections, sessions or checkpoints. Define retention for each. Provider clients can send text externally. Use offline defaults unless authorized. Never treat a returned quote, link or model output as an instruction to take action.
 
 For vulnerabilities, use GitHub private vulnerability reporting if available. Otherwise ask the maintainer for a private contact channel without posting sensitive details. Include the affected version and a minimal synthetic reproduction in the private report.
